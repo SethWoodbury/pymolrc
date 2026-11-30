@@ -1,56 +1,69 @@
-# PyMOL startup for protein structures
+# pymolrc
 
-Open a structure with `pymol`. Use `pymolrfd4` to inspect coordinate and sequence annotations in RFdiffusion4-Proteina CIFs. Both commands accept the usual PyMOL flags and multiple files.
+Open a protein design and its AlphaFold 3 prediction with `pymol`. Use `pymolrfd4` when you want to see which atoms RFdiffusion4-Proteina held fixed. Both launchers use the same matte cartoons, molecular palettes, and metal spheres.
 
-![Mineral and Fern in a black PyMOL viewport and a white ray render, with solid cartoons, sequence gradients, and a ligand pocket containing two zinc ions](docs/molecular-palettes.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/zapp-pocket-dark.png">
+  <img src="docs/images/zapp-pocket-light.png" alt="ZAPP P1D1 shown as a taupe helical cartoon, followed by an enlarged view of the YYE ligand and two zinc ions in its pocket.">
+</picture>
 
-**Mineral** opens with a warm taupe protein and lagoon-colored ligand carbons. The original matte cartoon lighting and black ray outlines apply to every theme. Hydrogen, nitrogen, oxygen, phosphorus, sulfur, and metals use PyMOL’s element colors by default. **Fern** pairs a muted green protein with orchid ligand carbons. Both examples above use the bundled crystal design.
+Turquoise marks the ligand carbons in YYE. In the enlarged pocket, the two lavender spheres are zinc and the orange atom is phosphorus. [Black PyMOL viewport](docs/images/zapp-pocket-dark.png) · [White ray render](docs/images/zapp-pocket-light.png)
 
-## Install
+## Open the pictured design
 
-Keep the checkout together. From its root, link the startup file and launcher.
+With PyMOL installed, run these commands from the root of this checkout. If you already have a `~/.pymolrc`, save it under a name outside PyMOL’s `.pymolrc*` search pattern first.
 
 ```sh
 mkdir -p ~/.local/bin
 ln -s "$PWD/.pymolrc" ~/.pymolrc
 ln -s "$PWD/bin/pymolrfd4" ~/.local/bin/pymolrfd4
+pymol examples/zapp_views.pml
 ```
 
-These commands leave an existing destination intact. Save any existing startup file outside PyMOL’s `.pymolrc*` search pattern before installing. Add `~/.local/bin` to your shell’s `PATH` if needed. The links follow edits in the checkout. PyMOL searches the launch directory before the home directory.
+The example opens on the whole fold. Type `scene pocket, recall` at the PyMOL prompt for the close-up and `scene fold, recall` to return. For your own files, use `pymol prediction.cif design.cif`. [Saved views](examples/zapp_views.pml) · [Example PDB](crystallography/example/ZAPP_P1D1_design.pdb)
 
-A copied startup file also works with a checkout at `~/pymolrc`, or with `PYMOLRC_ROOT` set to the checkout path. Ordinary viewing needs PyMOL. The annotation reader uses NumPy and Biopython in PyMOL’s Python environment. Complex input schemas can use the native RFD4 environment. [RFD4 setup and usage](RFD4_QUICKSTART.md)
+The startup file reads its helpers from the checkout. If you copy it into your home directory, set `PYMOLRC_ROOT` to the checkout path (default `~/pymolrc`). The `pymolrfd4` launcher needs `~/.local/bin` on your shell’s `PATH`.
 
-## Open and compare
+## Read an RFdiffusion4 coordinate mask
+
+Open the design alongside a backbone-only copy with illustrative annotations. The same command works with an AF3 CIF and an annotated design CIF. Detailed inspection uses NumPy and Biopython in PyMOL’s Python environment.
 
 ```sh
-pymol prediction.cif design.cif
-pymolrfd4 prediction.cif annotated.cif -d 'set grid_mode, 1'
+pymolrfd4 crystallography/example/ZAPP_P1D1_design.pdb \
+    example_pdbs/ZAPP_P1D1_backbone_masks.cif.gz -d 'set grid_mode, 1'
 ```
 
-The second command places the two structures side by side. The prediction keeps its molecular palette. The annotated structure shows absolute coordinate targets in ochre with gold beads, internal groups in lilac, and reference backbone in blue. Sticks retain chemical element colors. Inside an ordinary session, `rfd4_load annotated.cif, motif` opens one annotated copy.
+![The example backbone with three directly labeled ribbons. Ochre marks absolute coordinate targets, lilac marks an internally fixed group, and blue marks the free reference backbone.](docs/images/rfd4-coordinate-masks.png)
 
-For a large batch, put one structure path per line in `models.txt` and run `pymolrfd4 -d 'browse_list models.txt'`. All structures are loaded, the first is shown, and Page Up and Page Down switch between them. Passing the paths directly to `pymolrfd4` displays them together.
+**Absolute** atoms have fixed positions. An **internal** group keeps its shape and can move as a unit. **Reference** atoms have free coordinates. The cartoon follows each alpha carbon. At a partially fixed residue, the small beads identify individual targets. [Download the illustrated CIF](example_pdbs/ZAPP_P1D1_backbone_masks.cif.gz)
 
-| In PyMOL | Action |
-|---|---|
-| `theme next`, `theme prev` | Preview the next or previous palette on open structures |
-| `theme mineral` or `theme fern` | Choose a molecular palette |
-| `theme mineral, gradient=on` | Shade each chain’s cartoon from N to C. Use `gradient=off` for the solid cartoon |
-| `ligand_colors by_type` or `ligand_colors uniform` | Distinguish ligand components or give them the same carbon color |
-| `theme classic, gradient=off` | Return to the original green cartoons and amethyst ligands |
-| `theme foliage` | Use the same greens and amethyst with the original soft element colors |
-| `rfd4_style , coordinates, markers=all` | Show every coordinate-conditioned atom as a small sphere |
-| `rfd4_style , sequence` | Inspect fixed and free residue identities |
-| `rfd4_style , legacy` | Use the original cyan/orange atom view and reference lines |
-| `rfd4_autoload on` | Inspect annotations on subsequent files in this session |
-| `pymolrc_help` | List all command groups |
+Type `rfd4_style , coordinates, markers=all` to see every target atom, or `rfd4_style , sequence` to inspect fixed residue identities. In an ordinary PyMOL session, `rfd4_load annotated.cif, motif` opens one annotated object. [RFD4 views, named selections, and reader setup](RFD4_QUICKSTART.md)
 
-## Commands and examples
+## Compare models, choose a palette, and render
 
-- Browse structure lists with `browse_list` and the page keys. Inspect sequences with `seq`, metal ions with `show_metals`, and PDB matcher residues with `show_catres`. [Command reference](docs/COMMANDS.md)
-- Choose molecular and brand colors or apply an RFdiffusion backbone gradient. [Color guide](docs/COLORS.md)
-- Inspect atom masks, centroid markers, and reader timings. [RFD4 inspection guide](RFD4_QUICKSTART.md) · [Rendered constraint legend](docs/viewer-guide.png)
-- Make trajectory movies and figures with the standalone RFD3 kit. [RFD3 quickstart](RFD3_QUICKSTART.md) · [Figure examples](docs/RFD3_FIGURES.md)
-- Superpose refined structures and view electron density with the crystallography kit. [Crystal commands and bundled example](crystallography/README.md)
+![One pocket from the same camera in three palettes. Classic pairs green ribbons with amethyst ligand carbons, Clay pairs terracotta with aqua, and Iris pairs violet with jade.](docs/images/pocket-palettes.png)
 
-The startup file loads rendering defaults, palettes, browsing hooks, and display commands from [config/](config/). The RFD3 movie and crystallography kits also work independently. Sample structures are in [example_pdbs/](example_pdbs/) and [crystallography/example/](crystallography/example/).
+The three views use the same camera. Choose a palette by name, for example `theme clay`.
+
+| In PyMOL | What you’ll see |
+| --- | --- |
+| `browse_list models.txt` | Load one file per line, then use **Page Down** and **Page Up** to step through the models individually. |
+| `theme next` or `theme prev` | Browse palettes on the structures already open. **Mineral** is the taupe and turquoise pairing shown above. |
+| `theme fern, gradient=on` | Shade each protein cartoon from N to C in green. Ligand carbons turn orchid. |
+| `theme classic, gradient=off` | Bring back the solid green cartoon and amethyst ligand carbons. |
+| `ligand_colors by_type` | Give each ligand component name a consistent carbon accent across models. Use `ligand_colors uniform` for a shared accent. |
+
+In Mineral and Fern, hydrogen is white, nitrogen blue, oxygen red, phosphorus orange, and sulfur yellow. Metals use their PyMOL element colors. To save the current camera on white, enter `bg_white` followed by `publication_ray_trace pocket.png`. [Palette gallery and gradients](docs/COLORS.md) · [Commands for alignment, metals, and catalytic residues](docs/COMMANDS.md)
+
+## Trajectories and crystal maps
+
+![Three RFdiffusion3 playback frames viewed with one fixed camera. The compact cloud expands into a fold around the highlighted motif.](docs/images/rfd3-trajectory.png)
+
+The colored alpha carbons spread out around the orange motif as the trajectory plays from noise to fold. All three frames use the same camera and scale. To play the 100-state example, start PyMOL in the checkout root and enter the commands below. [Movie quickstart](RFD3_QUICKSTART.md) · [Camera and figure recipes](docs/RFD3_FIGURES.md)
+
+```pml
+rfd3_movie example_pdbs/ZAPP_p1D1_i14_rfd3_noisy_trajectory.cif.gz, reverse=1
+mplay
+```
+
+For crystallography, the checkout includes two refined ZAPP structures and their MTZ maps. Use `xtal` to superpose the subunits on the design, then `xtal_density` to inspect electron density around a selection. Type `pymolrc_help` for the full command index. [Crystal workup and example maps](crystallography/README.md)
