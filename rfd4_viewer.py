@@ -292,7 +292,7 @@ def _shade_free_identity(obj, _self):
 
 
 def _annotated_object(object, _self):
-    obj = str(object)
+    obj = "" if object is None else str(object)
     if not obj:
         candidates = [name for name in _self.get_object_list() if name in _RFD4_OBJECTS]
         visible = set(_self.get_names("objects", enabled_only=1))

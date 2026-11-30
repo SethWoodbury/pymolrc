@@ -125,6 +125,8 @@ def check():
             values = []
             cmd.iterate("sample_" + mask, "out.append((s.sphere_color, s.sphere_scale))", space={"out": values})
             assert values[0][0] == cmd.get_color_index(color) and abs(values[0][1] - 0.16) < 1e-5
+        cmd.do("rfd4_style , sequence")
+        assert state["objects"]["sample"]["style"]["mode"] == "sequence"
         style("sample", fixed_scale=0.12, fixed_color="yellow")
         cmd.hide("sticks", "sample_fixed")
         camera = cmd.get_view()
